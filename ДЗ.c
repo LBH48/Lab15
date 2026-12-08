@@ -1,43 +1,44 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
-#include <locale.h>
+#include <string.h>
 #include <stdlib.h>
+#include <locale.h>
+#include <wchar.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
-int main() {
-    setlocale(LC_CTYPE, "RUS");
-
-    int n;
-    printf("Введите количество элементов массива: ");
-    scanf("%d", &n);
-
-    int arr[100];
-    int i;
-
-    printf("Введите элементы массива:\n");
-    for (i = 0; i < n; i++) {
-        printf("a[%d] = ", i);
-        scanf("%d", &arr[i]);
+int main(void)
+{
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+    if (!setlocale(LC_CTYPE, ".UTF8")) return 1;
+#else
+    if (!setlocale(LC_CTYPE, "")) return 1;
+#endif
+    char input[256];
+    wchar_t word[256];
+    puts("Р’РІРµРґРёС‚Рµ СЃР»РѕРІРѕ РёР· С‡С‘С‚РЅРѕРіРѕ С‡РёСЃР»Р° Р±СѓРєРІ:");
+    if (!fgets(input, sizeof input, stdin)) return 1;
+    size_t end = strcspn(input, "\r\n");
+    if (end == sizeof input - 1) {
+        puts("РЎР»РёС€РєРѕРј РґР»РёРЅРЅРѕРµ СЃР»РѕРІРѕ.");
+        return 1;
     }
-
-    int sum = 0;
-    int count = 0;
-
-    for (i = 1; i < n; i = i + 2) {
-        if (arr[i] > 0) {
-            sum = sum + arr[i];
-            count = count + 1;
-        }
+    input[end] = '\0';
+    size_t length = mbstowcs(word, input, 256);
+    if (length == (size_t)-1 || length == 0 ||
+        wcsspn(word, L"Р°Р±РІРіРґРµС‘Р¶Р·РёР№РєР»РјРЅРѕРїСЂСЃС‚СѓС„С…С†С‡С€С‰СЉС‹СЊСЌСЋСЏ"
+                     L"РђР‘Р’Р“Р”Р•РЃР–Р—РР™РљР›РњРќРћРџР РЎРўРЈР¤РҐР¦Р§РЁР©РЄР«Р¬Р­Р®РЇ"
+                     L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") != length) {
+        puts("Р’РІРµРґРёС‚Рµ РѕРґРЅРѕ СЃР»РѕРІРѕ РёР· СЂСѓСЃСЃРєРёС… РёР»Рё Р»Р°С‚РёРЅСЃРєРёС… Р±СѓРєРІ.");
+        return 1;
     }
-
-    printf("\n--- Результат ---\n");
-    if (count > 0) {
-        float average = (float)sum / count;
-        printf("Среднее значение: %.2f\n", average);
+    if (length % 2 != 0) {
+        puts("Р’ СЃР»РѕРІРµ РЅРµС‡С‘С‚РЅРѕРµ С‡РёСЃР»Рѕ Р±СѓРєРІ.");
+        return 1;
     }
-    else {
-        printf("Положительных элементов на нечетных индексах нет.\n");
-    }
-
-    system("pause");
+    word[length / 2] = L'\0';
+    printf("%ls\n", word);
     return 0;
 }
